@@ -1,0 +1,79 @@
+═══════════════════════════════════════════════════════════════
+  PROPOSALAI - TIKTOK EXPLAINER VOICEOVER SCRIPT
+  Duration: ~24 seconds
+  Recommended Voice: "Adam" or "Antoni" (ElevenLabs)
+  Tone: Confident, punchy, slightly frustrated then excited
+═══════════════════════════════════════════════════════════════
+
+FULL SCRIPT (copy this into ElevenLabs):
+─────────────────────────────────────────
+
+Writing proposals sucks. Hours of typing, formatting nightmares, copy-paste chaos... every single time. But what if you could just... speak? Introducing ProposalAI. Record your proposal naturally. Our AI transforms it into professional copy. Export a polished PDF in seconds. Stop typing. Start speaking. Try it free at proposalai.com
+
+
+═══════════════════════════════════════════════════════════════
+  TIMESTAMPED BREAKDOWN (for syncing)
+═══════════════════════════════════════════════════════════════
+
+[0:00 - 0:03] HOOK
+"Writing proposals sucks."
+→ Pause for emphasis after "sucks"
+
+[0:03 - 0:07] PAIN POINTS
+"Hours of typing, formatting nightmares, copy-paste chaos... every single time."
+→ List these with slight frustration in voice
+→ "every single time" should sound exhausted
+
+[0:07 - 0:10] TRANSITION + SOLUTION
+"But what if you could just... speak? Introducing ProposalAI."
+→ "speak" should sound relieved/hopeful
+→ "ProposalAI" confident and clear
+
+[0:10 - 0:14] THE 3 STEPS
+"Record your proposal naturally. Our AI transforms it into professional copy. Export a polished PDF in seconds."
+→ Each step gets slightly more excited
+→ "seconds" should pop
+
+[0:14 - 0:17] DEMO MOMENT
+(No voiceover - let the visual breathe)
+→ Just the waveform animation playing
+
+[0:17 - 0:20] RESULT
+(Minimal or no voiceover - show the PDF reveal)
+
+[0:20 - 0:24] CTA
+"Stop typing. Start speaking. Try it free at proposalai.com"
+→ Punchy, commanding delivery
+→ "proposalai.com" clear and memorable
+
+
+═══════════════════════════════════════════════════════════════
+  ELEVENLABS SETTINGS
+═══════════════════════════════════════════════════════════════
+
+Voice: Adam (for authority) or Antoni (for energy)
+Model: Eleven Multilingual v2
+Stability: 0.50 (more expressive)
+Similarity Boost: 0.75
+Style: 0.40 (adds punch)
+Speaker Boost: ON
+
+
+═══════════════════════════════════════════════════════════════
+  ALTERNATIVE SHORTER VERSION (15 seconds)
+═══════════════════════════════════════════════════════════════
+
+"Stop wasting hours writing proposals. Just speak, and ProposalAI turns your voice into a polished PDF in seconds. Record. Generate. Export. Try it free today."
+
+
+═══════════════════════════════════════════════════════════════
+  RECORDING TIPS
+═══════════════════════════════════════════════════════════════
+
+1. Open the HTML file in Chrome (full screen: F11)
+2. Use screen recorder (OBS, Loom, or built-in)
+3. Record at 1080x1920 or crop to 9:16 in editor
+4. Play voiceover audio while recording
+5. Animation auto-starts on page load
+6. Refresh page (F5) to restart animation
+

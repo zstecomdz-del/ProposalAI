@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProposalAI Explainer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .container {
+      width: 1080px;
+      height: 1920px;
+      transform: scale(0.48);
+      transform-origin: center;
+      background: #0A0A0A;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ambient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0;
+      animation: orb-appear 1s ease forwards;
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: #FF6600;
+      top: -200px;
+      right: -200px;
+      animation-delay: 0.5s;
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      background: #FF8533;
+      bottom: 200px;
+      left: -200px;
+      animation-delay: 1s;
+    }
+
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      background: #FF6600;
+      bottom: -100px;
+      right: -100px;
+      animation-delay: 8s;
+    }
+
+    @keyframes orb-appear {
+      to { opacity: 0.15; }
+    }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -40px) scale(1.1); }
+    }
+
+    /* Sections */
+    .section {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Phase 1: Hook */
+    .phase-hook {
+      transition: opacity 0.5s ease;
+    }
+
+    .hook-text {
+      font-size: 72px;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      line-height: 1.1;
+      opacity: 0;
+      transform: translateY(60px);
+    }
+
+    .hook-text.animate {
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .hook-highlight {
+      color: #FF6600;
+      display: block;
+      font-size: 120px;
+      font-family: 'Playfair Display', serif;
+      margin: 40px 0;
+    }
+
+    .hook-sub {
+      font-size: 48px;
+      color: #666;
+      margin-top: 20px;
+    }
+
+    /* Phase 2: Pain */
+    .phase-pain .pain-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      width: 100%;
+    }
+
+    .pain-line {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    .pain-line.animate {
+      animation: slideRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .pain-x {
+      width: 60px;
+      height: 60px;
+      background: #ff3333;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .pain-text {
+      font-size: 42px;
+      font-weight: 600;
+      color: #888;
+    }
+
+    /* Phase 3: Solution intro */
+    .phase-solution .solution-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 80px;
+      font-weight: 700;
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    .phase-solution .solution-logo.animate {
+      animation: popIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .phase-solution .solution-logo span {
+      color: #FF6600;
+    }
+
+    .phase-solution .tagline {
+      font-size: 56px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-top: 60px;
+      opacity: 0;
+    }
+
+    .phase-solution .tagline.animate {
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .phase-solution .tagline-highlight {
+      color: #FF6600;
+    }
+
+    /* Phase 4: Steps */
+    .phase-steps {
+      justify-content: flex-start;
+      padding-top: 200px;
+    }
+
+    .steps-title {
+      font-size: 48px;
+      font-weight: 700;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      margin-bottom: 80px;
+      opacity: 0;
+    }
+
+    .steps-title.animate {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .step-card {
+      width: 100%;
+      background: linear-gradient(135deg, #1a1a1a 0%, #111 100%);
+      border: 2px solid #222;
+      border-radius: 32px;
+      padding: 60px;
+      margin-bottom: 40px;
+      opacity: 0;
+      transform: translateY(40px) scale(0.95);
+    }
+
+    .step-card.animate {
+      animation: cardReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .step-card.active {
+      border-color: #FF6600;
+      background: linear-gradient(135deg, #1a1a1a 0%, #1a1208 100%);
+    }
+
+    .step-number {
+      font-size: 36px;
+      font-weight: 800;
+      color: #FF6600;
+      margin-bottom: 16px;
+    }
+
+    .step-name {
+      font-size: 52px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .step-desc {
+      font-size: 32px;
+      color: #888;
+      line-height: 1.4;
+    }
+
+    /* Phase 5: Demo - Waveform */
+    .phase-demo {
+      justify-content: center;
+    }
+
+    .demo-label {
+      font-size: 36px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 60px;
+      opacity: 0;
+    }
+
+    .demo-label.animate {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 200px;
+      margin-bottom: 80px;
+    }
+
+    .wave-bar {
+      width: 12px;
+      background: linear-gradient(180deg, #FF6600 0%, #FF8533 100%);
+      border-radius: 6px;
+      opacity: 0;
+      transform: scaleY(0.3);
+      transform-origin: bottom;
+    }
+
+    .wave-bar.animate {
+      animation: waveAnimate 0.3s ease forwards, wavePulse 0.8s ease-in-out infinite;
+    }
+
+    .demo-text {
+      font-size: 48px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+    }
+
+    .demo-text.animate {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 50px;
+      background: #FF6600;
+      margin-left: 8px;
+      animation: blink 0.8s infinite;
+    }
+
+    /* Phase 6: Result */
+    .phase-result .result-box {
+      width: 600px;
+      height: 800px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 60px;
+      opacity: 0;
+      transform: translateY(60px) rotateX(10deg);
+      transform-origin: bottom;
+    }
+
+    .phase-result .result-box.animate {
+      animation: pdfReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .pdf-header {
+      height: 20px;
+      background: linear-gradient(90deg, #FF6600 0%, #FF8533 100%);
+      border-radius: 4px;
+      margin-bottom: 40px;
+    }
+
+    .pdf-line {
+      height: 16px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .pdf-line:nth-child(2) { width: 80%; }
+    .pdf-line:nth-child(3) { width: 95%; }
+    .pdf-line:nth-child(4) { width: 70%; }
+    .pdf-line:nth-child(5) { width: 85%; background: #f0f0f0; }
+    .pdf-line:nth-child(6) { width: 60%; background: #f0f0f0; }
+    .pdf-line:nth-child(7) { width: 90%; margin-top: 40px; }
+    .pdf-line:nth-child(8) { width: 75%; }
+    .pdf-line:nth-child(9) { width: 65%; }
+
+    .result-label {
+      font-size: 42px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 60px;
+      opacity: 0;
+    }
+
+    .result-label.animate {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .result-label span {
+      color: #FF6600;
+    }
+
+    /* Phase 7: CTA */
+    .phase-cta .cta-main {
+      font-family: 'Playfair Display', serif;
+      font-size: 96px;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      line-height: 1.1;
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    .phase-cta .cta-main.animate {
+      animation: popIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .phase-cta .cta-highlight {
+      color: #FF6600;
+      display: block;
+    }
+
+    .phase-cta .cta-button {
+      margin-top: 80px;
+      padding: 40px 80px;
+      background: #FF6600;
+      border-radius: 100px;
+      font-size: 42px;
+      font-weight: 700;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .phase-cta .cta-button.animate {
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards, glow 2s ease-in-out infinite;
+    }
+
+    .phase-cta .cta-sub {
+      margin-top: 40px;
+      font-size: 32px;
+      color: #666;
+      opacity: 0;
+    }
+
+    .phase-cta .cta-sub.animate {
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    /* Keyframes */
+    @keyframes slideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideRight {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes cardReveal {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes waveAnimate {
+      to { opacity: 1; transform: scaleY(1); }
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    @keyframes pdfReveal {
+      to { opacity: 1; transform: translateY(0) rotateX(0deg); }
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 40px rgba(255, 102, 0, 0.4); }
+      50% { box-shadow: 0 0 80px rgba(255, 102, 0, 0.7); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Ambient orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Phase 1: Hook (0-3s) -->
+    <div class="section phase-hook" id="phase-hook">
+      <div class="hook-text" id="hook-1">Writing proposals</div>
+      <div class="hook-text hook-highlight" id="hook-2">SUCKS</div>
+      <div class="hook-text hook-sub" id="hook-3">Hours of typing. Every. Single. Time.</div>
+    </div>
+
+    <!-- Phase 2: Pain points (3-7s) -->
+    <div class="section phase-pain" id="phase-pain">
+      <div class="pain-lines">
+        <div class="pain-line" id="pain-1">
+          <div class="pain-x">X</div>
+          <div class="pain-text">Formatting nightmares</div>
+        </div>
+        <div class="pain-line" id="pain-2">
+          <div class="pain-x">X</div>
+          <div class="pain-text">Copy-paste chaos</div>
+        </div>
+        <div class="pain-line" id="pain-3">
+          <div class="pain-x">X</div>
+          <div class="pain-text">Hours wasted typing</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3: Solution (7-10s) -->
+    <div class="section phase-solution" id="phase-solution">
+      <div class="solution-logo" id="sol-logo">Proposal<span>AI</span></div>
+      <div class="tagline" id="sol-tagline">
+        Just <span class="tagline-highlight">speak</span>.<br>
+        Get a perfect PDF.
+      </div>
+    </div>
+
+    <!-- Phase 4: Steps (10-14s) -->
+    <div class="section phase-steps" id="phase-steps">
+      <div class="steps-title" id="steps-title">How it works</div>
+      <div class="step-card" id="step-1">
+        <div class="step-number">01</div>
+        <div class="step-name">Record</div>
+        <div class="step-desc">Speak your proposal naturally</div>
+      </div>
+      <div class="step-card" id="step-2">
+        <div class="step-number">02</div>
+        <div class="step-name">Generate</div>
+        <div class="step-desc">AI writes professional copy</div>
+      </div>
+      <div class="step-card" id="step-3">
+        <div class="step-number">03</div>
+        <div class="step-name">Export</div>
+        <div class="step-desc">Download polished PDF</div>
+      </div>
+    </div>
+
+    <!-- Phase 5: Demo waveform (14-17s) -->
+    <div class="section phase-demo" id="phase-demo">
+      <div class="demo-label" id="demo-label">Recording...</div>
+      <div class="waveform" id="waveform"></div>
+      <div class="demo-text" id="demo-text">
+        "I'd like to propose a website redesign..."
+        <span class="typing-cursor"></span>
+      </div>
+    </div>
+
+    <!-- Phase 6: Result (17-20s) -->
+    <div class="section phase-result" id="phase-result">
+      <div class="result-box" id="result-box">
+        <div class="pdf-header"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+      </div>
+      <div class="result-label" id="result-label">Professional PDF in <span>seconds</span></div>
+    </div>
+
+    <!-- Phase 7: CTA (20-24s) -->
+    <div class="section phase-cta" id="phase-cta">
+      <div class="cta-main" id="cta-main">
+        Stop typing.<br>
+        <span class="cta-highlight">Start speaking.</span>
+      </div>
+      <div class="cta-button" id="cta-button">Try Free Today</div>
+      <div class="cta-sub" id="cta-sub">proposalai.com</div>
+    </div>
+  </div>
+
+  <script>
+    // Generate waveform bars
+    const waveform = document.getElementById('waveform');
+    for (let i = 0; i < 40; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar';
+      bar.style.height = `${Math.random() * 140 + 60}px`;
+      bar.style.animationDelay = `${14 + i * 0.05}s, ${14 + i * 0.1}s`;
+      waveform.appendChild(bar);
+    }
+
+    // Timeline - all timings in milliseconds
+    const timeline = [
+      // Phase 1: Hook (0-3s)
+      { action: () => show('phase-hook'), delay: 0 },
+      { action: () => animate('hook-1'), delay: 200 },
+      { action: () => animate('hook-2'), delay: 800 },
+      { action: () => animate('hook-3'), delay: 1600 },
+      { action: () => hide('phase-hook'), delay: 3000 },
+
+      // Phase 2: Pain (3-7s)
+      { action: () => show('phase-pain'), delay: 3000 },
+      { action: () => animate('pain-1'), delay: 3300 },
+      { action: () => animate('pain-2'), delay: 4000 },
+      { action: () => animate('pain-3'), delay: 4700 },
+      { action: () => hide('phase-pain'), delay: 7000 },
+
+      // Phase 3: Solution (7-10s)
+      { action: () => show('phase-solution'), delay: 7000 },
+      { action: () => animate('sol-logo'), delay: 7200 },
+      { action: () => animate('sol-tagline'), delay: 8000 },
+      { action: () => hide('phase-solution'), delay: 10000 },
+
+      // Phase 4: Steps (10-14s)
+      { action: () => show('phase-steps'), delay: 10000 },
+      { action: () => animate('steps-title'), delay: 10200 },
+      { action: () => { animate('step-1'); document.getElementById('step-1').classList.add('active'); }, delay: 10600 },
+      { action: () => {
+        document.getElementById('step-1').classList.remove('active');
+        animate('step-2');
+        document.getElementById('step-2').classList.add('active');
+      }, delay: 11500 },
+      { action: () => {
+        document.getElementById('step-2').classList.remove('active');
+        animate('step-3');
+        document.getElementById('step-3').classList.add('active');
+      }, delay: 12400 },
+      { action: () => hide('phase-steps'), delay: 14000 },
+
+      // Phase 5: Demo (14-17s)
+      { action: () => show('phase-demo'), delay: 14000 },
+      { action: () => animate('demo-label'), delay: 14200 },
+      { action: () => {
+        document.querySelectorAll('.wave-bar').forEach((bar, i) => {
+          setTimeout(() => bar.classList.add('animate'), i * 30);
+        });
+      }, delay: 14400 },
+      { action: () => animate('demo-text'), delay: 15000 },
+      { action: () => hide('phase-demo'), delay: 17000 },
+
+      // Phase 6: Result (17-20s)
+      { action: () => show('phase-result'), delay: 17000 },
+      { action: () => animate('result-box'), delay: 17200 },
+      { action: () => animate('result-label'), delay: 18200 },
+      { action: () => hide('phase-result'), delay: 20000 },
+
+      // Phase 7: CTA (20-24s)
+      { action: () => show('phase-cta'), delay: 20000 },
+      { action: () => animate('cta-main'), delay: 20200 },
+      { action: () => animate('cta-button'), delay: 21200 },
+      { action: () => animate('cta-sub'), delay: 22000 },
+    ];
+
+    function show(id) {
+      document.getElementById(id).classList.add('visible');
+    }
+
+    function hide(id) {
+      document.getElementById(id).classList.remove('visible');
+    }
+
+    function animate(id) {
+      document.getElementById(id).classList.add('animate');
+    }
+
+    // Execute timeline
+    timeline.forEach(item => {
+      setTimeout(item.action, item.delay);
+    });
+  </script>
+</body>
+</html>
